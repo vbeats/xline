@@ -2,8 +2,7 @@ package com.csf.xline.db.support;
 
 import com.alibaba.druid.DbType;
 import com.csf.xline.core.enums.NodeType;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.anyline.metadata.type.DatabaseType;
@@ -14,8 +13,7 @@ import org.anyline.metadata.type.DatabaseType;
  * <p>连接池、注册、迁移与销毁由公共支撑统一处理；各驱动模块只提供连接地址、
  * 驱动类和数据库类型等差异信息。
  */
-@Getter
-@Setter
+@Data
 @Accessors(chain = true)
 public class DruidDataSourceSpec {
 
@@ -37,12 +35,4 @@ public class DruidDataSourceSpec {
     private String password;
 
     private String logName;
-
-    public DruidDataSourceSpec(String nodeName, NodeType nodeType, DbType druidType,
-                               DatabaseType databaseType) {
-        this.nodeName = nodeName;
-        this.nodeType = nodeType;
-        this.druidType = druidType;
-        this.databaseType = databaseType;
-    }
 }

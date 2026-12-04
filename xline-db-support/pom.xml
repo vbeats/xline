@@ -36,7 +36,7 @@
             <artifactId>spring-jdbc</artifactId>
         </dependency>
 
-        <!-- AnyLine 运行期使用 Jackson 2；版本由当前 JDK profile 管理。 -->
+        <!-- AnyLine 运行期使用 Jackson 2，版本由根 POM 的 Jackson BOM 管理。 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>

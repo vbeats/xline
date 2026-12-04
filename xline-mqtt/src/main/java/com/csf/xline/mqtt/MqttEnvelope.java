@@ -1,12 +1,16 @@
 package com.csf.xline.mqtt;
 
-import lombok.Getter;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 
-@Getter
+@Data
+@EqualsAndHashCode(doNotUseGetters = true)
 public final class MqttEnvelope {
 
     private final String topic;
+    @ToString.Exclude
     private final byte[] payload;
     private final int qos;
     private final boolean retained;
