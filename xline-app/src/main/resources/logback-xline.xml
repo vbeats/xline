@@ -2,16 +2,9 @@
 <configuration scan="false" debug="false">
     <springProperty scope="context" name="springAppName" source="spring.application.name"/>
 
-    <!--
-        彩色日志依赖的渲染类。
-        注意：conversionRule 的属性是 converterClass（不是 class），
-        写错会导致 %clr / %wEx 转换器未注册，SpringBoot 因 logback 配置错误拒绝启动。
-    -->
-    <conversionRule conversionWord="clr" converterClass="org.springframework.boot.logging.logback.ColorConverter"/>
-    <conversionRule conversionWord="wex"
-                    converterClass="org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter"/>
-    <conversionRule conversionWord="wEx"
-                    converterClass="org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter"/>
+    <!-- 转换器声明由 Maven profile 按 Logback 版本选取 -->
+    <include resource="logback-xline-converters.xml"/>
+
     <!-- 彩色日志格式 -->
     <property name="CONSOLE_LOG_PATTERN"
               value="${CONSOLE_LOG_PATTERN:-%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(${LOG_LEVEL_PATTERN:-%5p}) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}}"/>

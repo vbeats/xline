@@ -60,7 +60,7 @@ public class Db1DataHandler implements JtdsDataHandler, TimerTask {
         }
 
         // todo 业务代码
-        DataSet res = anylineService.selects("stc", "order by id desc");
+        DataSet res = anylineService.selects("test", "order by id desc");
 
         log.info("======> read data: {}", res);
 

@@ -34,8 +34,8 @@
 ## 构建与运行
 
 ```bash
-mvn clean install -DskipTests                    # 按当前 JDK 自动选分支
-mvn -P '!jdk21,jdk8' clean install -DskipTests   # 强制 jdk8 分支（两个 profile 互斥）
+mvn clean install -Dmaven.test.skip=true                    # 按当前 JDK 自动选分支
+mvn -P '!jdk21,jdk8' clean install -Dmaven.test.skip=true   # 强制 jdk8 分支（两个 profile 互斥）
 java -jar target/xline.jar     # 启动非 Web 应用
 ```
 
