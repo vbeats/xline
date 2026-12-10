@@ -63,6 +63,7 @@ java -jar target/xline.jar --spring.config.additional-location=file:./demo/tcp-t
 | `demo/tcp-test.yml` | `node1`（server 9847）与 `node2`（client 127.0.0.1:8888）按 `0x0A0B0C0D` 帧头双向转发 |
 | `demo/serial-test.yml` | `c2`（COM2）与 `c3`（COM3）双向互传 |
 | `demo/db-test.yml` | `db1`（SQL Server）与 `api`（HTTP 节点） |
+| `demo/db-test2.yml` | SQL Server 本机命名管道与 Windows 集成认证（jTDS） |
 | `demo/mqtt-test.yml` | MQTT v5 订阅、发布与遗嘱；需 broker，转发由处理器实现 |
 | `demo/redis-test.yml` | Redis 认证、连接池与超时；需 Redis 服务 |
 | `demo/h2-test.yml` | H2 内存库、连接池与仅声明类型的节点 |
@@ -114,7 +115,7 @@ public class ArchiveHandler implements SqliteDataHandler {
 
 ## 数据库节点
 
-MySQL / PostgreSQL / SQL Server 最少只需 `database-name`（或 `jdbc-url`）与账号，其余均有默认值：
+MySQL / PostgreSQL / SQL Server 使用数据库账号登录时，最少只需 `database-name`（或 `jdbc-url`）与账号，其余均有默认值。
 
 ```yaml
 - name: db
@@ -164,7 +165,7 @@ SQLite 配置段整体可省略（只写 `type: sqlite`），默认库文件 `xl
 | DuckDB | — | `duckdb` | `DuckdbDataHandler` |
 
 SQL Server 额外支持 `instance`（实例名）、`domain`（域认证）、`encrypt`、`trust-server-certificate`。
-两个驱动模块的差异仅在 URL 拼接：
+两个驱动模块默认使用以下 TCP 连接串。
 
 | 模块 | URL 形态 |
 | --- | --- |
@@ -178,6 +179,43 @@ Oracle 额外支持 `service-name`（服务名，拼为 `jdbc:oracle:thin:@//hos
 
 - **anyline**：`ServiceProxy.service(节点名)` 直接取服务；
 - **MyBatis-Plus**：注入容器中的路由 `DataSource`，用 `NodeContext.use("节点名")` 指定节点（用完 `clear()`，未指定时路由到首个就绪节点）。
+
+### SQL Server 本机 Windows 集成认证
+
+示例使用 `xline-db-sqlserver-jtds` 模块，通过命名管道连接本机 SQL Server 默认实例的 `dev` 库，以启动 JVM 的 Windows 账号登录。`mssql-jdbc` 的 Windows 集成认证使用 TCP/IP。[db-test2.yml](demo/db-test2.yml)
+
+按运行应用的 JVM 位数选择 DLL。项目里的两份 DLL 分别来自发布包的 `x86/SSO/` 和 `x64/SSO/`。[jTDS 1.3.1 发布包](https://sourceforge.net/projects/jtds/files/jtds/1.3.1/jtds-1.3.1-dist.zip/download)
+
+| JVM 位数 | DLL 路径 |
+| --- | --- |
+| 32 位（x86） | `native/x86/ntlmauth.dll` |
+| 64 位（x64） | `native/x64/ntlmauth.dll` |
+
+从项目根目录用 PowerShell 启动。下面的命令以 64 位 JVM 为例。用 32 位 Java 8 启动时，使用 `jdk8` profile 的构建产物，并将命令中的 `./native/x64` 改为 `./native/x86`。
+
+```powershell
+java "-Djava.library.path=./native/x64" -jar target/xline.jar --spring.config.additional-location=file:./demo/db-test2.yml
+```
+
+DLL 是独立的运行依赖。相对路径以运行 `java` 时的工作目录为准。JAR 移到其他目录后，可以用 `-Djava.library.path` 指向原来存放对应 DLL 的绝对路径。独立部署时，随 JAR 提供示例配置和 JVM 对应的 `native/` 子目录。
+
+```text
+部署目录/
+├── xline.jar
+├── native/
+│   ├── x86/
+│   │   └── ntlmauth.dll
+│   └── x64/
+│       └── ntlmauth.dll
+└── demo/
+    └── db-test2.yml
+```
+
+进入部署目录后启动。
+
+```powershell
+java "-Djava.library.path=./native/x64" -jar xline.jar --spring.config.additional-location=file:./demo/db-test2.yml
+```
 
 ### H2 / DuckDB
 

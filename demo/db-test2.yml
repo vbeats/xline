@@ -1,0 +1,21 @@
+# 使用 jTDS 通过本机命名管道连接 db-test.yml 中的 dev 库。
+# 选择与 JVM 位数匹配的 ntlmauth.dll，32 位使用 native/x86，64 位使用 native/x64。
+# 用要验证的 Windows 账号从项目根目录在 PowerShell 启动。
+# java "-Djava.library.path=./native/x64" -jar target/xline.jar --spring.config.additional-location=file:./demo/db-test2.yml
+# 32 位 Java 8 使用 jdk8 profile 的产物，并将 ./native/x64 改为 ./native/x86。
+# 默认实例的本机管道为 \\.\pipe\sql\query。
+# mssql-jdbc 的 Windows 集成认证使用 TCP/IP。
+xline:
+  nodes:
+    - name: db2-windows-auth
+      mssql:
+        jdbc-url: 'jdbc:jtds:sqlserver://./dev;namedPipe=true'
+        flyway: false
+        connection-properties:
+          "[loginTimeout]": "8"
+        pool:
+          initial-size: 1
+          min-idle: 1
+          max-active: 1
+          max-wait-millis: 10000
+  struct: {}

@@ -32,3 +32,4 @@ replay_pid*
 
 .codebuddy/
 /.archify/
+!/native/**
